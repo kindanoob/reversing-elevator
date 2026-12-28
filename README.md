@@ -1,5 +1,7 @@
 # The reversing elevator
 
+[![DOI](https://zenodo.org/badge/github/1515819137.svg)](https://doi.org/10.5281/zenodo.25733020)
+
 On every floor of a building one person is waiting. The person on floor 1 wants to go to the top floor, the person on floor 2 to the floor below it, and so on: from floor *i* to floor *n* + 1 − *i*. The elevator has *c* places and starts on floor 1. Nobody gets out before reaching their own floor. How many floors must the elevator travel?
 
 This repository gives the exact answer for every number of floors and every capacity, with a proof.
