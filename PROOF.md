@@ -10,9 +10,13 @@ Write ⌊*n*/2⌋ = *Qc* + *r* with 1 ≤ *r* ≤ *c*. (So *Q* = ⌊(*n* − 2)/
 
     D(n, c) = 2(Q + 1)(n − 1 − Qc) + X,   where X = 0 if Q = 0, and X = (Q − 1)c + min(c, 2r) if Q ≥ 1.
 
-**Corollary.** If *n* ≥ 2*c* + 2 and *c* ≤ 2(⌊*n*/2⌋ − *c*), then D(*n*, *c*) = 2*n* − 2 + *c* + D(*n* − 2*c*, *c*). For *c* = 2, 3, 4 this covers every *n* > 2*c* + 3, which is the recursion conjectured by M. F. Hasler in OEIS A162762, A162763 and A162764.
+**Corollary.** If *n* ≥ 2*c* + 2 and *c* ≤ 2(⌊*n*/2⌋ − *c*), then D(*n*, *c*) = 2*n* − 2 + *c* + D(*n* − 2*c*, *c*). For *c* = 2 this covers every *n* ≥ 6, and for *c* = 3, 4 every *n* > 2*c* + 3. These are the recursions conjectured by M. F. Hasler in OEIS A162762, A162763 and A162764.
 
-For *c* ≥ 5 the same recursion fails at *n* = 2*c* + 4. With 14 floors and 5 places it would give 37, but D(14, 5) = 36.
+**For every *c* ≥ 5 the same recursion fails at *n* = 2*c* + 4.** There ⌊*n*/2⌋ = *c* + 2, so *Q* = 1 and *r* = 2, and the theorem gives
+
+    D(2c + 4, c) = 4(c + 3) + min(c, 4) = 4c + 16.
+
+With D(4, *c*) = 6 the recursion would give 2*n* − 2 + *c* + D(4, *c*) = (4*c* + 6) + *c* + 6 = 5*c* + 12. This is larger by *c* − 4 > 0. With 14 floors and 5 places it would give 37, but D(14, 5) = 36.
 
 ## 2. Words
 
@@ -49,13 +53,13 @@ In particular *s* ≥ 1, and if *t* > *s* then *u* ≥ *q* + 2.
 
 *Free places.* During a whole right visit no outer person enters or leaves. If *f* places were not taken by outer people going up when the visit began, inner people have at most *f* places during that visit. Here *f* ≤ *s*, and the sum of *f* over all right visits is at most *s*. In the same way at most *s* places are free for inner people during any left visit.
 
-*Counting.* Take an edge *j* of rank *qc* + *t*. The inner people of ranks *k* + 1, …, *qc* + *t* who go up must cross it upwards. There are *s* + *t* of them. A right visit crosses *j* upwards once more often than downwards. Set aside one upward crossing for each right visit: these *q* crossings together carry at most *s* inner people. Each of the other *u* − *q* upward crossings, in right or left visits, carries at most *s*. Hence *s* + *t* ≤ *s* + *s*(*u* − *q*). ∎
+*Counting.* Take an edge *j* of rank *qc* + *t*. The inner people of ranks *k* + 1, …, *qc* + *t* who go up must cross it upwards. There are *s* + *t* of them. A right visit crosses *j* upwards once more often than downwards. Set aside one upward crossing for each right visit: these *q* crossings together carry at most *s* inner people. Each of the other *u* − *q* upward crossings, in right or left visits, carries at most *s*. Hence *s* + *t* ≤ *s* + *s*(*u* − *q*), which is the inequality. As *q* ≤ *Q*, there is an edge of rank *qc* + 1. For it *t* = 1, so *s* ≥ 1. If *t* > *s*, then *u* − *q* > 1. ∎
 
 The elevator may go back and forth in the middle as often as it likes, also with people inside. The lemma says what this costs.
 
 ## 4. Fewer floors are not enough
 
-Take a zone *q*. Look at the ranks *qc* − *s* for *s* = 0, …, *c* − 1.
+If *Q* = 0 then *X* = 0 and there is nothing to show. Let *Q* ≥ 1 and take a zone *q*. Look at the ranks *qc* − *s* for *s* = 0, …, *c* − 1.
 
 **Case A.** For no *s* are both edges of this rank tight. Then the zone has extra at least *c*.
 
@@ -89,16 +93,18 @@ Adding up gives the formula. For *Q* ≥ 1 write *N* = *n* − 1 − 2*p*. The s
 
     2N + c + 2Q(N − 2c − (Q − 1)c) = 2(Q + 1)(N − Qc) + c,
 
-and the last term *c* is what *X* grows by from *Q* − 1 to *Q* (for *Q* = 1 this uses min(*c*, 2*r*) = *c*). The Corollary is this step with *p* = 0. ∎
+and the last term *c* is what *X* grows by from *Q* − 1 to *Q* (for *Q* = 1 this uses min(*c*, 2*r*) = *c*). The Corollary is this step with *p* = 0. There *n* ≥ 2*c* + 2 means *Q* ≥ 1. If *Q* = 1 then ⌊*n*/2⌋ − *c* = *r*, so its condition is 2*r* ≥ *c*. If *Q* ≥ 2 the condition always holds, because ⌊*n*/2⌋ − *c* > *c*. ∎
 
 ## 6. The proof in Lean
 
-The folder `lean` contains the theorem, the general recursion and Hasler's recursion for Lean 4. Floors and people are numbered from 0 there. The Lean proof follows this text, except that the lemma is proved as an invariant: an inequality that stays true after every single move of the elevator (`Track.key` in `lean/Elevator/Lower.lean`).
+The folder `lean` contains the theorem, the general recursion, Hasler's conjecture and its failure for *c* ≥ 5 for Lean 4. Floors and people are numbered from 0 there. The Lean proof follows this text, except that the lemma is proved as an invariant: an inequality that stays true after every single move of the elevator (`Track.key` in `lean/Elevator/Lower.lean`).
 
 | Here | Lean |
 |---|---|
 | Theorem | `elevator` |
-| Corollary | `recursion`, `hasler` |
+| Corollary, as a statement about the formula | `recursion` |
+| Hasler's conjecture for *c* = 2, 3, 4, as a statement about the smallest numbers | `hasler_true` |
+| The recursion fails for every *c* ≥ 5 | `recursion_fails` |
 | Lemma in Section 3 | `Track.key`, `Track.extra` |
 | Section 4 | `zone`, `count`, `lower` |
 | Section 5 | `Reach.round`, `Reach.four`, `plan` |

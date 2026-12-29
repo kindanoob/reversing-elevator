@@ -6,6 +6,12 @@ python check.py 14 5     print a best schedule for 14 floors and 5 places
 import sys
 
 
+def need(condition, where=""):
+    """Stop with an error if a check fails.  (Python can switch off `assert`, but not this.)"""
+    if not condition:
+        raise SystemExit("CHECK FAILED %s" % (where,))
+
+
 def formula(n, c):
     if n < 2:
         return 0
@@ -41,24 +47,27 @@ def simulate(n, c, rides):
     if n % 2:
         waiting.discard((n + 1) // 2)
     for start, end, people in rides:
-        assert start == floor
+        need(start == floor, "a ride starts on the wrong floor")
         step = 1 if end >= start else -1
         while True:
             inside -= {i for i in inside if n + 1 - i == floor}
             if floor in people and floor in waiting:
                 waiting.remove(floor)
                 inside.add(floor)
-                assert len(inside) <= c
+                need(len(inside) <= c, "the elevator is too full")
             if floor == end:
                 break
             floor += step
             dist += 1
-    assert not waiting and not inside
+    need(not waiting and not inside, "somebody is not at home")
     return dist
 
 
 def search(n, c):
-    """Smallest distance, by trying everything (breadth-first)."""
+    """Smallest distance, by trying everything (breadth-first).
+
+    People leave as soon as they reach their floor.  Leaving later never helps, because leaving
+    only frees a place."""
     people = [i for i in range(1, n + 1) if 2 * i != n + 1]
     goal = frozenset(people)
     level, seen, dist = {(1, frozenset(), frozenset())}, set(), 0
@@ -84,7 +93,9 @@ def search(n, c):
         level, dist = following, dist + 1
 
 
-OEIS = {1: [0, 2, 4, 9, 13, 20, 26, 35, 43, 54, 64, 77, 89, 104, 118, 135, 151, 170, 188, 209],
+OEIS = {1: [0, 2, 4, 9, 13, 20, 26, 35, 43, 54, 64, 77, 89, 104, 118, 135, 151, 170,
+            188, 209, 229, 252, 274, 299, 323, 350, 376, 405, 433, 464, 494, 527, 559, 594, 628, 665,
+            701, 740, 778, 819, 859, 902, 944, 989, 1033, 1080, 1126, 1175, 1223, 1274, 1324, 1377, 1429],
         2: [0, 2, 4, 6, 8, 14, 18, 22, 26, 34, 40, 46, 52, 62, 70, 78, 86],
         3: [0, 2, 4, 6, 8, 10, 12, 18, 22, 27, 31, 35, 39, 47, 53, 60],
         4: [0, 2, 4, 6, 8, 10, 12, 14, 16, 22, 26, 32, 36, 40, 44]}
@@ -98,24 +109,25 @@ def main():
         print("distance", simulate(n, c, schedule(n, c)), "formula", formula(n, c))
         return
     for c, values in OEIS.items():
-        assert [formula(n, c) for n in range(1, len(values) + 1)] == values
+        need([formula(n, c) for n in range(1, len(values) + 1)] == values,
+             "OEIS values for %d places" % c)
     print("the formula gives all values printed in OEIS A162761 to A162764")
     for n in range(2, 121):
         for c in range(1, 63):
-            assert simulate(n, c, schedule(n, c)) == formula(n, c), (n, c)
+            need(simulate(n, c, schedule(n, c)) == formula(n, c), ("schedule", n, c))
     print("the schedules follow the rules and reach the formula, 2 to 120 floors, 1 to 62 places")
     for n in range(2, 11):
         for c in range(1, 6):
-            assert search(n, c) == formula(n, c), (n, c)
+            need(search(n, c) == formula(n, c), ("search", n, c))
     print("trying everything gives the same number, 2 to 10 floors, 1 to 5 places")
     for c in range(1, 40):
         for n in range(2 * c + 2, 200):
             same = formula(n, c) == 2 * n - 2 + c + formula(n - 2 * c, c)
-            assert same or c > 2 * (n // 2 - c)
+            need(same or c > 2 * (n // 2 - c), ("recursion", n, c))
             if c <= 4 and n > 2 * c + 3:
-                assert same
+                need(same, ("conjecture", n, c))
             if c >= 5 and n == 2 * c + 4:
-                assert not same
+                need(not same, ("recursion", n, c))
     print("the recursion holds and fails where PROOF.md says")
     print("ALL CHECKS PASSED")
 

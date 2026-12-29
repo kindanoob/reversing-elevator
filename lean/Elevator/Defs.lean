@@ -28,7 +28,8 @@ inductive Reach (n c : Nat) : Nat → Nat → (Nat → Nat) → Prop
   | leave {k p st i} : Reach n c k p st → i < n → st i = 1 → p = n - 1 - i →
       Reach n c k p (set st i 2)
 
-/-- Everybody has been delivered.  (For odd n the middle person is already at home.) -/
+/-- Everybody has been delivered.  For odd n the middle person is already at home and is not
+checked.  The rules of `Reach` let this person enter, but this never makes a trip shorter. -/
 def Done (n : Nat) (st : Nat → Nat) : Prop := ∀ i, i < n → 2 * i + 1 ≠ n → st i = 2
 
 /-- The job can be done by travelling exactly `k` floors. -/

@@ -47,13 +47,48 @@ theorem recursion (n c : Nat) (hc : 1 ≤ c) (hn : 2 * c + 2 ≤ n) (h : c ≤ 2
     have : (q + 1) * c = q * c + c := Nat.succ_mul q c
     simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel]; omega
 
-/-- Hasler's conjecture in A162762, A162763 and A162764: for capacities 2, 3 and 4 the
-recursion holds for all n > 2c + 3. -/
+/-- `k` is the smallest number of floors the elevator has to travel. -/
+def IsMin (n c k : Nat) : Prop := Possible n c k ∧ ∀ j, Possible n c j → k ≤ j
+
+/-- The smallest number is the formula, and nothing else. -/
+theorem isMin_iff (n c k : Nat) (hn : 2 ≤ n) (hc : 1 ≤ c) : IsMin n c k ↔ k = steps n c := by
+  have h := elevator n c hn hc
+  constructor
+  · intro g; exact Nat.le_antisymm (g.2 _ h.1) (h.2 _ g.1)
+  · rintro rfl; exact h
+
+/-- The recursion for the formula, for capacities up to 4 and all n > 2c + 3.
+For capacity 2 `recursion` also covers n = 6 and n = 7. -/
 theorem hasler (n c : Nat) (hc : 1 ≤ c) (hc' : c ≤ 4) (hn : 2 * c + 3 < n) :
     steps n c = 2 * n - 2 + c + steps (n - 2 * c) c :=
   recursion n c hc (by omega) (by omega)
 
-/-- From capacity 5 on the recursion can fail: with 14 floors and 5 places it would give 37,
+/-- Hasler's conjecture in A162762 (c = 2, n ≥ 6), A162763 (c = 3, n ≥ 10) and A162764
+(c = 4, n ≥ 12), for the true smallest numbers: if `a` belongs to `n` floors and `b` to
+`n - 2c` floors, then a = 2n - 2 + c + b. -/
+theorem hasler_true (n c a b : Nat) (h : c = 2 ∧ 6 ≤ n ∨ c = 3 ∧ 10 ≤ n ∨ c = 4 ∧ 12 ≤ n)
+    (ha : IsMin n c a) (hb : IsMin (n - 2 * c) c b) : a = 2 * n - 2 + c + b := by
+  rw [isMin_iff _ _ _ (by omega) (by omega)] at ha hb
+  rw [ha, hb]; exact recursion n c (by omega) (by omega) (by omega)
+
+/-- For every capacity c ≥ 5 the same recursion fails at n = 2c + 4: the true smallest number
+is 4c + 16, and the recursion would give 5c + 12, which is larger. -/
+theorem recursion_fails (c a b : Nat) (hc : 5 ≤ c)
+    (ha : IsMin (2 * c + 4) c a) (hb : IsMin (2 * c + 4 - 2 * c) c b) :
+    a = 4 * c + 16 ∧ 2 * (2 * c + 4) - 2 + c + b = 5 * c + 12 ∧
+      a < 2 * (2 * c + 4) - 2 + c + b := by
+  rw [isMin_iff _ _ _ (by omega) (by omega)] at ha hb
+  have e1 : (2 * c + 4 - 2) / (2 * c) = 1 := by
+    rw [show 2 * c + 4 - 2 = 2 + 2 * c by omega, Nat.add_div_right _ (by omega),
+      Nat.div_eq_of_lt (by omega)]
+  have e2 : (2 * c + 4 - 2 * c - 2) / (2 * c) = 0 := Nat.div_eq_of_lt (by omega)
+  have h1 : steps (2 * c + 4) c = 4 * c + 16 := by
+    unfold steps; simp only [e1]; simp; omega
+  have h2 : steps (2 * c + 4 - 2 * c) c = 6 := by
+    unfold steps; simp only [e2]; simp
+  omega
+
+/-- The smallest example: with 14 floors and 5 places the recursion would give 37,
 but 36 floors are enough. -/
 example : steps 14 5 = 36 ∧ 2 * 14 - 2 + 5 + steps (14 - 2 * 5) 5 = 37 := by decide
 
@@ -68,4 +103,5 @@ example : (List.range 14).map (fun i => steps (i + 2) 4) =
 end Elevator
 
 #print axioms Elevator.elevator
-#print axioms Elevator.hasler
+#print axioms Elevator.hasler_true
+#print axioms Elevator.recursion_fails

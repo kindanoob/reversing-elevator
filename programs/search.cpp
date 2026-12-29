@@ -1,7 +1,10 @@
-// Exact minimum by breadth-first search over all states.  Usage: ./search FLOORS CAPACITY
+// Exact minimum by breadth-first search.  People leave as soon as they reach their floor
+// (leaving later never helps, because leaving only frees a place).
+// Compile with GCC:  g++ -O2 -o search search.cpp      Run:  ./search FLOORS CAPACITY
 #include <bits/stdc++.h>
 using namespace std;typedef long long ll;
-int main(int c,char**v){int n=atoi(v[1]),k=atoi(v[2]);vector<int>id(n,-1);int m=0;for(int i=0;i<n;i++)if(2*i+1!=n)id[i]=m++;
+int main(int c,char**v){if(c<3||atoi(v[1])<2||atoi(v[2])<1){puts("usage: search FLOORS CAPACITY (at least 2 floors, 1 place)");return 1;}
+ int n=atoi(v[1]),k=atoi(v[2]);vector<int>id(n,-1);int m=0;for(int i=0;i<n;i++)if(2*i+1!=n)id[i]=m++;
  vector<ll>p(m+1,1);for(int i=0;i<m;i++)p[i+1]=p[i]*3;
  vector<uint64_t>seen((p[m]*n+63)/64);vector<ll>cur{0},nx;seen[0]=1;int ans=-1;
  auto push=[&](ll z,vector<ll>&w){if(!(seen[z>>6]>>(z&63)&1)){seen[z>>6]|=1ull<<(z&63);w.push_back(z);}};
