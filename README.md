@@ -52,7 +52,7 @@ This work was developed under my direction with extensive assistance from Claude
 
 A separate Claude session checked version 1.0.0 and found mistakes in the texts and in `check.py`, but none in the theorem or its proof. Claude corrected them in version 1.0.1.
 
-I reviewed the formal problem statement, the code and the text, and I take full responsibility for this repository. The theorem is checked mechanically: `lake build` checks the Lean proof for every number of floors from 2 on and every capacity from 1 on, and `check.py` tests the formula and the schedules on small cases. These programs do not check the wording of the texts or whether the result is new.
+I read the formal problem statement and the proof, ran `check.py` and looked through the code. I did not verify every step of the proof myself. I take full responsibility for this repository. The theorem is checked mechanically: `lake build` checks the Lean proof for every number of floors from 2 on and every capacity from 1 on, and `check.py` tests the formula and the schedules on small cases. These programs do not check the wording of the texts or whether the result is new.
 
 ## Check it yourself
 
